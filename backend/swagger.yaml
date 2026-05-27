@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info:
+  title: SourceVibe API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                role:
+                  type: string
+      responses:
+        '201':
+          description: Created
+  /auth/login:
+    post:
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: OK
+  /projects:
+    get:
+      tags: [Project]
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Project]
+      responses:
+        '201':
+          description: Created
+  /tasks:
+    get:
+      tags: [Task]
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Task]
+      responses:
+        '201':
+          description: Created
+  /comments:
+    get:
+      tags: [Comment]
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Comment]
+      responses:
+        '201':
+          description: Created
+  /dashboard/stats:
+    get:
+      tags: [Dashboard]
+      responses:
+        '200':
+          description: OK
+  /admin/users:
+    get:
+      tags: [Admin]
+      responses:
+        '200':
+          description: OK
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []

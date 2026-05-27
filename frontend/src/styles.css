@@ -1,0 +1,123 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', Arial, sans-serif;
+  background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+  color: #202124;
+  line-height: 1.5;
+}
+
+html, body, app-root {
+  height: 100%;
+  width: 100%;
+}
+
+app-root {
+  display: block;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+/* Material Components */
+.mat-card {
+  border-radius: 16px;
+}
+
+.page-shell {
+  width: 100%;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* Form Fields */
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  padding: 0 !important;
+}
+
+::ng-deep .mat-mdc-form-field {
+  width: 100%;
+}
+
+::ng-deep .mdc-text-field {
+  background-color: #fff !important;
+}
+
+/* Buttons */
+button[mat-button], button[mat-stroked-button], button[mat-flat-button], button[mat-raised-button] {
+  border-radius: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+button[mat-button]:hover, button[mat-stroked-button]:hover, button[mat-flat-button]:hover, button[mat-raised-button]:hover {
+  transform: translateY(-1px);
+}
+
+/* Utility Classes */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+
+.p-8 { padding: 8px; }
+.p-12 { padding: 12px; }
+.p-16 { padding: 16px; }
+.p-20 { padding: 20px; }
+.p-24 { padding: 24px; }
+
+.m-0 { margin: 0; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+
+.rounded-12 { border-radius: 12px; }
+.rounded-16 { border-radius: 16px; }
+.rounded-24 { border-radius: 24px; }
+
+.shadow-sm { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+.shadow-md { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); }
+.shadow-lg { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
