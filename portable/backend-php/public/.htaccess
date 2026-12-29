@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Apache không truyền header Authorization cho PHP -> đưa vào $_SERVER
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Giữ nguyên file/ thư mục thật (vd /uploads/...)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Mọi request khác -> front controller
+    RewriteRule ^ index.php [L]
+</IfModule>

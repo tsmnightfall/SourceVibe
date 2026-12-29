@@ -5,5 +5,9 @@ COPY backend/tsconfig.json ./backend/
 RUN cd backend && npm install
 COPY backend ./backend
 RUN cd backend && npm run build
+# Chạy với CWD = backend/ để multer (ghi 'uploads/' theo CWD) và
+# express.static (dist/../uploads) trỏ cùng một thư mục; tạo sẵn uploads.
+RUN mkdir -p backend/uploads
+WORKDIR /app/backend
 EXPOSE 4000
-CMD ["node", "backend/dist/server.js"]
+CMD ["node", "dist/server.js"]

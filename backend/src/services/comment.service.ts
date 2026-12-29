@@ -7,6 +7,10 @@ export class CommentService {
     return this.repository.findByTask(taskId);
   }
 
+  async findById(id: number) {
+    return this.repository.findById(id);
+  }
+
   async create(payload: any) {
     return this.repository.create(payload);
   }

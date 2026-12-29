@@ -22,3 +22,9 @@ export function getUserRoleId() {
   const payload = parseJwt(token);
   return payload?.roleId;
 }
+
+export function getUserId() {
+  const token = localStorage.getItem('access_token');
+  const payload = parseJwt(token);
+  return payload?.id;
+}

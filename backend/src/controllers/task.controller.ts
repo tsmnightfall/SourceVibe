@@ -10,14 +10,14 @@ export const listTasks = async (req: Request, res: Response, next: NextFunction)
     const raw = req.query.projectId;
     const projectId = raw !== undefined ? Number(raw) : undefined;
 
-    // if request has authenticated user with roleId > 2, only return tasks assigned to them
     const authReq = req as AuthRequest;
     const currentUserId = authReq.user?.id;
     const currentRoleId = authReq.user?.roleId;
 
     let tasks = await service.list(Number.isNaN(projectId) ? undefined as any : projectId as any);
 
-    if (currentRoleId && currentRoleId > 2) {
+    // Developer (role 3) can only see tasks assigned to them
+    if (currentRoleId === 3) {
       tasks = tasks.filter((t:any) => t.assigneeId === currentUserId);
     }
 
@@ -32,12 +32,6 @@ export const getTask = async (req: Request, res: Response, next: NextFunction) =
     const id = Number(req.params.id);
     const task = await service.findById(id);
     if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
-    const authReq = req as AuthRequest;
-    const currentRoleId = authReq.user?.roleId;
-    const currentUserId = authReq.user?.id;
-    if (currentRoleId && currentRoleId > 2 && task.assigneeId !== currentUserId) {
-      return res.status(403).json({ success: false, message: 'You are not allowed to view this task' });
-    }
     res.json({ success: true, data: task });
   } catch (error) {
     next(error);
@@ -87,19 +81,25 @@ export const updateTask = async (req: AuthRequest, res: Response, next: NextFunc
     const current = await User.findByPk(req.user?.id, { include: [{ association: 'role' }] } as any);
     if (!current) return res.status(401).json({ success: false, message: 'Current user not found' });
 
-    let payload = req.body;
-
     // fetch existing task
     const existing = await service.findById(Number(req.params.id));
     if (!existing) return res.status(404).json({ success: false, message: 'Task not found' });
 
-    // If current user is role 3 or 4, they can only update status for tasks assigned to them
+    let payload = req.body;
+
+    // Only admin (1) and manager (2) can fully update tasks
     if (current.roleId > 2) {
-      if (existing.assigneeId !== current.id) {
-        return res.status(403).json({ success: false, message: 'You can only modify your assigned tasks' });
+      // Developer (3) can only update status for tasks assigned to them
+      if (current.roleId === 3) {
+        if (existing.assigneeId !== current.id) {
+          return res.status(403).json({ success: false, message: 'You can only modify your assigned tasks' });
+        }
+        // only allow status changes
+        payload = { status: req.body.status };
+      } else {
+        // Client (4) cannot update tasks at all
+        return res.status(403).json({ success: false, message: 'You do not have permission to update tasks' });
       }
-      // only allow status changes
-      payload = { status: req.body.status };
     }
 
     // If updating assignee, enforce hierarchy
@@ -132,8 +132,16 @@ export const updateTask = async (req: AuthRequest, res: Response, next: NextFunc
   }
 };
 
-export const deleteTask = async (req: Request, res: Response, next: NextFunction) => {
+export const deleteTask = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    const current = await User.findByPk(req.user?.id, { include: [{ association: 'role' }] } as any);
+    if (!current) return res.status(401).json({ success: false, message: 'Current user not found' });
+
+    // Only admin (1) and manager (2) can delete tasks
+    if (!(current.roleId <= 2)) {
+      return res.status(403).json({ success: false, message: 'You do not have permission to delete tasks' });
+    }
+
     await service.remove(Number(req.params.id));
     res.status(204).send();
   } catch (error) {

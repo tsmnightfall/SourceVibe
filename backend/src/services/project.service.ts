@@ -13,6 +13,10 @@ export class ProjectService {
     return Project.findAll({ where, include: [{ association: 'owner' }] });
   }
 
+  async get(id: number) {
+    return this.repository.findById(id);
+  }
+
   async create(payload: any, ownerId: number) {
     return this.repository.create({ ...payload, ownerId });
   }

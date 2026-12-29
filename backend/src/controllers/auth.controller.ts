@@ -53,10 +53,20 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
   }
 };
 
+export const verifyResetToken = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { token, email } = req.body;
+    const result = await service.verifyResetToken(token);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const resetPassword = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { token, newPassword } = req.body;
-    await service.resetPassword(token, newPassword);
+    const { token, newPassword, email } = req.body;
+    await service.resetPassword(token, newPassword, email);
     res.json({ success: true, message: 'Password reset' });
   } catch (error) {
     next(error);

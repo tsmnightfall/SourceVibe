@@ -62,11 +62,25 @@ export class AuthService {
     return token;
   }
 
-  async resetPassword(token: string, newPassword: string) {
+  async verifyResetToken(token: string) {
+    try {
+      const payload: any = (await import('jsonwebtoken')).verify(token, process.env.JWT_SECRET || 'SuperSecretKey123');
+      if (!payload || payload.type !== 'reset') throw { status: 400, message: 'Invalid token' };
+      return { valid: true, userId: payload.id };
+    } catch (err) {
+      throw { status: 400, message: 'Invalid or expired token' };
+    }
+  }
+
+  async resetPassword(token: string, newPassword: string, email?: string) {
     try {
       const payload: any = (await import('jsonwebtoken')).verify(token, process.env.JWT_SECRET || 'SuperSecretKey123');
       if (!payload || payload.type !== 'reset') throw { status: 400, message: 'Invalid token' };
       const userId = payload.id;
+      if (email) {
+        const user = await this.repository.findById(userId);
+        if (!user || user.email !== email) throw { status: 400, message: 'Email mismatch' };
+      }
       const hashed = await hashPassword(newPassword);
       await this.repository.update(userId, { password: hashed });
       return true;

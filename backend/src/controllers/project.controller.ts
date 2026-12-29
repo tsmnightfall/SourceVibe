@@ -13,6 +13,18 @@ export const listProjects = async (req: AuthRequest, res: Response, next: NextFu
   }
 };
 
+export const getProject = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const project = await service.get(Number(req.params.id));
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    res.json({ success: true, data: project });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const createProject = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const project = await service.create(req.body, req.user?.id);

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../shared/api.service';
+import { getUserRoleId } from '../shared/jwt.util';
 
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -39,7 +40,7 @@ import { RouterLink } from '@angular/router';
             Refresh
           </button>
 
-          <a *ngIf="isAdmin" mat-flat-button color="primary" [routerLink]="['/projects/create']">
+          <a *ngIf="canManageProject" mat-flat-button color="primary" [routerLink]="['/projects/create']">
             <mat-icon>add</mat-icon>
             Create Project
           </a>
@@ -54,7 +55,7 @@ import { RouterLink } from '@angular/router';
         <mat-icon>folder_off</mat-icon>
         <h2>No Projects Found</h2>
         <p>Start by creating your first project</p>
-        <a *ngIf="isAdmin" mat-flat-button color="primary" [routerLink]="['/projects/create']">
+        <a *ngIf="canManageProject" mat-flat-button color="primary" [routerLink]="['/projects/create']">
           <mat-icon>add</mat-icon>
           Create Project
         </a>
@@ -78,8 +79,8 @@ import { RouterLink } from '@angular/router';
             <mat-chip highlighted color="primary">Active</mat-chip>
             <div class="footer-actions">
               <button mat-button color="primary" [routerLink]="['/tasks']" [queryParams]="{ projectId: project.id }">View</button>
-                  <button mat-button color="accent" *ngIf="isAdmin" [routerLink]="['/projects', project.id, 'edit']">Edit</button>
-                  <button mat-button color="warn" *ngIf="isAdmin" (click)="deleteProject(project)">Delete</button>
+              <button mat-button color="accent" *ngIf="canManageProject" [routerLink]="['/projects', project.id, 'edit']">Edit</button>
+              <button mat-button color="warn" *ngIf="canManageProject" (click)="deleteProject(project)">Delete</button>
             </div>
           </div>
         </mat-card>
@@ -110,6 +111,7 @@ import { RouterLink } from '@angular/router';
     button[mat-flat-button], a[mat-flat-button]{ height:44px; border-radius:12px; padding:0 20px; font-weight:600; display:flex; align-items:center; gap:8px; transition:0.2s ease; }
     button[mat-flat-button]:hover, a[mat-flat-button]:hover{ transform:translateY(-2px); }
     button[mat-stroked-button]{ height:44px; border-radius:12px; padding:0 20px; font-weight:600; display:flex; align-items:center; gap:8px; }
+    .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-mdc-focus-indicator, .mat-ripple, .mat-mdc-button-touch-target{ display:none !important; width:0 !important; height:0 !important; margin:0 !important; padding:0 !important; }
     @media (max-width: 768px){ .page-shell{ padding:20px; } .card-grid{ grid-template-columns:1fr; } }
   `]
 })
@@ -119,15 +121,15 @@ export class ProjectListComponent implements OnInit {
 
   loading = true;
 
-  isAdmin = false;
+  canManageProject = false;
 
   constructor(private api: ApiService) {}
 
   async ngOnInit() {
     try {
-      const token = localStorage.getItem('access_token');
-      const payload = token ? JSON.parse(atob(token.split('.')[1])) : null;
-      this.isAdmin = payload?.roleId === 1;
+      const roleId = getUserRoleId();
+      // Only admin (1) and manager (2) can manage projects
+      this.canManageProject = roleId === 1 || roleId === 2;
       this.projects = await this.api.get('/projects');
     } finally {
       this.loading = false;

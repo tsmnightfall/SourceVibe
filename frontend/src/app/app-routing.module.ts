@@ -3,6 +3,7 @@ import { LoginComponent } from './auth/login.component';
 import { RegisterComponent } from './auth/register.component';
 import { HomeComponent } from './home/home.component';
 import { DashboardComponent } from './admin/dashboard.component';
+import { DashboardComponent as ModernDashboardComponent } from './dashboard/dashboard.component';
 import { UsersComponent } from './admin/users.component';
 import { ProjectListComponent } from './client/project-list.component';
 import { TaskBoardComponent } from './client/task-board.component';
@@ -19,6 +20,7 @@ export const appRoutes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'home', component: HomeComponent, canActivate: [AuthGuard] },
+  { path: 'dashboard', component: ModernDashboardComponent, canActivate: [AuthGuard] },
   { path: 'projects', component: ProjectListComponent, canActivate: [AuthGuard] },
   { path: 'projects/create', component: ProjectCreateComponent, canActivate: [AuthGuard, roleGuard(['admin'])] },
   { path: 'projects/:id/edit', component: ProjectCreateComponent, canActivate: [AuthGuard, roleGuard(['admin'])] },

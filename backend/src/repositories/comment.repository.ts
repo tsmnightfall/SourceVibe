@@ -10,6 +10,10 @@ export class CommentRepository extends BaseRepository {
     return Comment.findAll({ where: { taskId }, include: [{ association: 'author' }] } as any);
   }
 
+  findById(id: number) {
+    return Comment.findByPk(id, { include: [{ association: 'author' }] } as any);
+  }
+
   deleteByTask(taskId: number) {
     return this.model.destroy({ where: { taskId } as any } as any);
   }

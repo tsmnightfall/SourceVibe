@@ -1,0 +1,1 @@
+<?php try { $pdo = new PDO("mysql:host=localhost;dbname=sourcevibe", "root", "root"); $stmt = $pdo-; $user = $stmt-; if ($user) { print_r($user); } else { echo \"Not found\"; } } catch (Exception $e) { echo $e-; } ?> 

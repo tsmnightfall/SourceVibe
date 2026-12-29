@@ -2,23 +2,27 @@
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
 }
 
 body {
-  margin: 0;
   font-family: 'Roboto', Arial, sans-serif;
-  background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
   color: #202124;
   line-height: 1.5;
-}
-
-html, body, app-root {
-  height: 100%;
-  width: 100%;
+  /* ⚠️ Bỏ background ở đây — để từng trang tự quản lý background riêng */
 }
 
 app-root {
   display: block;
+  height: 100%;
+  width: 100%;
 }
 
 button, input, textarea, select {

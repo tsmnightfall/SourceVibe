@@ -1,0 +1,95 @@
+# =============================================================
+# SourceVibe — portable bundle (chỉ cần Docker Desktop trên máy chạy)
+#
+# Mỗi thời điểm chỉ chạy MỘT backend API trên port 4000:
+#   - Node gốc:    docker compose up backend backend-frontend db --build -d
+#   - PHP thuần:   docker compose up backend-php backend-frontend db --build -d
+#   - Laravel:     docker compose up backend-laravel backend-frontend db --build -d
+# (Hoặc dùng 3 file run-*.bat ở thư mục này.)
+# =============================================================
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: sourcevibe
+    ports:
+      - '3306:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # ===== Backend Node + TypeScript + Express (bản gốc) =====
+  # args proxy: lấy từ biến môi trường máy chạy (mạng thường: bỏ trống).
+  # Xem phần proxy trong DU-DOC.md.
+  backend:
+    build:
+      context: .
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - DB_NAME=sourcevibe
+      - DB_PORT=3306
+      - JWT_SECRET=SuperSecretKey123
+    depends_on:
+      - db
+
+  # ===== Backend PHP thuần + PDO (môn PSQL) =====
+  backend-php:
+    build: ./backend-php
+    ports:
+      - '4000:4000'
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=sourcevibe
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - JWT_SECRET=SuperSecretKey123
+    depends_on:
+      - db
+
+  # ===== Backend Laravel 12 (môn PFL) =====
+  backend-laravel:
+    build:
+      context: ./backend-laravel
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+    ports:
+      - '4000:4000'
+    environment:
+      - APP_TIMEZONE=UTC
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=sourcevibe
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+      - JWT_SECRET=SuperSecretKey123
+    depends_on:
+      - db
+
+  # ===== Frontend Angular — build sẵn trong image, nginx serve =====
+  # Browser gọi thẳng API ở http://localhost:4000 (CORS đã mở).
+  backend-frontend:
+    build:
+      context: ./frontend
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+    ports:
+      - '4200:80'
+
+volumes:
+  db_data:
